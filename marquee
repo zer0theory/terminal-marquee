@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+import sys
+import time
+import shutil
+
+def read_input():
+    if len(sys.argv) > 1:
+        return [" ".join(sys.argv[1:])]
+    if not sys.stdin.isatty():
+        return sys.stdin.read().splitlines()
+    print("Usage: python3 marquee.py 'message' or pipe content into it")
+    sys.exit(1)
+
+def marquee_scroll(lines, delay=0.15):
+    import shutil
+    
+    width = shutil.get_terminal_size().columns
+    
+    if not lines:
+        return [" "]
+    
+    print('\033[?25l', end='', flush=True)
+    
+    max_len = max(len(line) for line in lines)
+    normalized = [line.ljust(max_len) for line in lines]
+    
+    buffer = []
+    for line in normalized:
+        pad = ' ' * width
+        buffer.append(pad + line + pad)
+    
+    buffer_width = len(buffer[0])
+    
+    try:
+        while True:
+            for offset in range(buffer_width - width + 1):
+                print('\033[2J\033[H', end='', flush=True)
+                
+                for line in buffer:
+                    visible = line[offset:offset + width]
+                    print(visible.ljust(width))
+                
+                sys.stdout.flush()
+                time.sleep(delay)
+            
+            time.sleep(1)
+    finally:
+        print('\033[?25h', end='', flush=True)
+
+if __name__ == "__main__":
+    lines = read_input()
+    marquee_scroll(lines, delay=0.15)
